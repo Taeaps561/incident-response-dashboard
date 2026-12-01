@@ -522,10 +522,10 @@ export default function DetectionAndResponseDashboard() {
       </div>
 
       {/* TIER 1: Semantic <header> Global Top Utility Bar + Skip Link */}
-      <header className="sticky top-0 z-30 border-b border-[#e3e8f0] bg-white/95 backdrop-blur-xs">
+      <header className="sticky top-0 z-30 border-b border-[#1e2d5c] bg-[#0f1b3d] text-white">
         <a
           href="#main-heading"
-          className="visually-hidden focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[#006bb4] focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white"
+          className="visually-hidden focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[#38bdf8] focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-[#0f1b3d]"
         >
           {dict.skipToContent}
         </a>
@@ -533,18 +533,20 @@ export default function DetectionAndResponseDashboard() {
         <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6">
           {/* Left: Cyber Security Suan Dusit University Logo + Title + Tabs */}
           <div className="flex h-full min-w-0 items-center gap-5 overflow-x-auto">
-            <div className="flex shrink-0 items-center gap-3 text-[15px] font-bold tracking-tight text-[#1a1c21]">
-              <img
-                src="./logo.png"
-                alt="Cyber Security Suan Dusit University"
-                width={41}
-                height={52}
-                className="h-[52px] w-auto shrink-0 object-contain"
-              />
+            <div className="flex shrink-0 items-center gap-3 text-[15px] font-bold tracking-tight text-white">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white p-1">
+                <img
+                  src="./logo.png"
+                  alt="Cyber Security Suan Dusit University"
+                  width={36}
+                  height={45}
+                  className="h-full w-auto object-contain"
+                />
+              </span>
               <span className="hidden sm:inline">{dict.brandOrg}</span>
             </div>
 
-            <span aria-hidden="true" className="hidden h-6 w-px bg-[#e3e8f0] sm:block" />
+            <span aria-hidden="true" className="hidden h-6 w-px bg-white/20 sm:block" />
 
             <nav aria-label={dict.breadcrumbSection} className="flex h-full items-center gap-1.5 text-[13px]">
               {(
@@ -575,15 +577,15 @@ export default function DetectionAndResponseDashboard() {
                     }}
                     className={`relative flex h-full cursor-pointer items-center px-3.5 font-medium whitespace-nowrap transition-colors duration-150 ${
                       isActive
-                        ? 'font-semibold text-[#005a9c]'
-                        : 'text-[#5a6270] hover:text-[#1a1c21]'
+                        ? 'font-semibold text-[#38bdf8]'
+                        : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     <span>{tab.label}</span>
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute right-0 bottom-0 left-0 h-[2.5px] bg-[#006bb4]"
+                        className="absolute right-0 bottom-0 left-0 h-[2.5px] bg-[#38bdf8]"
                       />
                     )}
                   </button>
@@ -598,11 +600,11 @@ export default function DetectionAndResponseDashboard() {
               title={connectorNote}
               className={`hidden h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium md:inline-flex ${
                 sourceMode === 'enterprise-simulation'
-                  ? 'border-[#b8e1dd] bg-[#eaf7f5] text-[#136f63]'
-                  : 'border-[#bdd9f2] bg-[#e6f1fa] text-[#005a9c]'
+                  ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
+                  : 'border-sky-400/35 bg-sky-500/15 text-sky-200'
               }`}
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#1b8577]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               {sourceMode === 'enterprise-simulation'
                 ? dict.connectorReady
                 : dict.connectorLive}
@@ -612,7 +614,7 @@ export default function DetectionAndResponseDashboard() {
               type="button"
               onClick={handleSimulateLiveAttack}
               aria-label={dict.btnSimulateAttack}
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#f2d0a9] bg-[#fff8ef] px-3 text-xs font-medium whitespace-nowrap text-[#9e4700] transition-colors duration-150 hover:bg-[#ffefd9]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-500/15 px-3 text-xs font-medium whitespace-nowrap text-amber-200 transition-colors duration-150 hover:bg-amber-500/25"
             >
               <Zap aria-hidden="true" className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{dict.btnSimulateAttack}</span>
@@ -623,7 +625,7 @@ export default function DetectionAndResponseDashboard() {
               role="group"
               aria-label="Language"
               translate="no"
-              className="inline-flex h-8 items-center rounded-md border border-[#d3dae6] bg-[#f7f8fc] p-0.5 text-xs"
+              className="inline-flex h-8 items-center rounded-md border border-white/20 bg-white/10 p-0.5 text-xs"
             >
               <button
                 type="button"
@@ -631,8 +633,8 @@ export default function DetectionAndResponseDashboard() {
                 onClick={() => setLocale('th')}
                 className={`h-full min-w-8 cursor-pointer rounded-xs px-2.5 font-semibold transition-colors duration-150 ${
                   locale === 'th'
-                    ? 'bg-white text-[#005a9c] shadow-2xs'
-                    : 'text-[#5a6270] hover:text-[#1a1c21]'
+                    ? 'bg-white text-[#0f1b3d]'
+                    : 'text-slate-200 hover:text-white'
                 }`}
               >
                 TH
@@ -643,8 +645,8 @@ export default function DetectionAndResponseDashboard() {
                 onClick={() => setLocale('en')}
                 className={`h-full min-w-8 cursor-pointer rounded-xs px-2.5 font-semibold transition-colors duration-150 ${
                   locale === 'en'
-                    ? 'bg-white text-[#005a9c] shadow-2xs'
-                    : 'text-[#5a6270] hover:text-[#1a1c21]'
+                    ? 'bg-white text-[#0f1b3d]'
+                    : 'text-slate-200 hover:text-white'
                 }`}
               >
                 EN
@@ -830,19 +832,21 @@ export default function DetectionAndResponseDashboard() {
       </main>
 
       {/* Footer Attribution Bar */}
-      <footer className="border-t border-[#e3e8f0] bg-white">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-[#5a6270] sm:px-6">
-          <span className="font-mono text-[11px] text-[#5a6270]" translate="no">
+      <footer className="border-t border-[#1e2d5c] bg-[#0f1b3d] text-slate-300">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs sm:px-6">
+          <span className="font-mono text-[11px] text-slate-300" translate="no">
             Incident Response Dashboard • Wazuh + Suricata
           </span>
-          <div className="flex items-center gap-2.5 font-medium text-[#1a1c21]">
-            <img
-              src="./logo.png"
-              alt=""
-              width={20}
-              height={25}
-              className="h-6 w-auto shrink-0 object-contain"
-            />
+          <div className="flex items-center gap-2.5 font-medium text-white">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-white p-0.5">
+              <img
+                src="./logo.png"
+                alt=""
+                width={20}
+                height={25}
+                className="h-full w-auto object-contain"
+              />
+            </span>
             <span>{dict.footerCredit}</span>
           </div>
         </div>
