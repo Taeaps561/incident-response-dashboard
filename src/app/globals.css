@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --eui-bg-canvas: #f7f8fc;
+  --eui-bg-panel: #ffffff;
+  --eui-bg-subtle: #fbfcfe;
+  --eui-border: #d3dae6;
+  --eui-border-subtle: #e3e8f0;
+  --eui-text-title: #1a1c21;
+  --eui-text-body: #343741;
+  --eui-text-subdued: #5a6270;
+  --eui-primary: #006bb4;
+  --eui-primary-hover: #00548f;
+  --eui-primary-bg: #e6f1fa;
+  --eui-primary-bg-hover: #d3e6f7;
+  --sev-critical: #bd271e;
+  --sev-high: #d6601e;
+  --sev-medium: #c9a227;
+  --sev-low: #1b8577;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), var(--font-ibm-thai), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--eui-bg-canvas);
+  color: var(--eui-text-body);
+  font-family: var(--font-sans);
+  color-scheme: light;
+  caret-color: var(--eui-primary);
+  text-underline-offset: 3px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--eui-bg-canvas);
+  color: var(--eui-text-body);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #d3e6f7;
+  color: #003e6b;
+}
+
+.font-mono,
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible visually-hidden utility (opts out on focus for skip-links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Consistent keyboard focus ring across all interactive elements */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--eui-primary);
+  outline-offset: 2px;
+}
+
+/* Native <dialog> modal & flyout scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  max-width: none;
+  max-height: none;
+}
+
+dialog::backdrop {
+  background-color: rgba(26, 28, 33, 0.36);
+  backdrop-filter: blur(1px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cfd6e4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #98a2b3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-spin {
+    animation: none;
+  }
+  [class*="transition-transform"] {
+    transition: none;
+  }
 }

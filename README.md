@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Incident Response Dashboard
 
-## Getting Started
+ระบบ **Incident Response & Case Triage Dashboard** บน **Next.js (App Router + TypeScript + Tailwind CSS)** ออกแบบตามมาตรฐานหน้าจอ **Elastic Security (Detection & Response Overview)** ผสานเวิร์กโฟลว์การรับมือเหตุการณ์จริงระดับองค์กร (NIST / SANS IR Lifecycle) รองรับข้อมูลจาก **Wazuh SIEM/EDR** และ **Suricata IDS** พร้อมระบบ Fallback จำลองอัตโนมัติ
 
-First, run the development server:
+---
+
+## ฟีเจอร์หลัก (สำหรับสาธิตส่งอาจารย์)
+
+1. **Detection & Response Overview (สไตล์เดียวกับ Elastic Security UI)**
+   - **Alerts Summary Card**: กราฟวงแหวน 3 สถานะ (`Open`, `Acknowledged`, `Closed`) แยกระดับความรุนแรง (`Critical`, `High`, `Medium`, `Low`) คลิกกรองได้ทันที
+   - **Cases Summary Card**: กราฟแท่งแนวนอนแสดงสัดส่วนเคสตาม Incident Lifecycle (`Open`, `In progress`, `Contained`, `Closed`)
+   - **Open alerts by rule**: จัดกลุ่ม Alert ตาม Detection Rule ของ Wazuh / Suricata พร้อมรหัส MITRE ATT&CK
+   - **Recently created cases**: รายการเคสล่าสุดพร้อมคะแนนความเสี่ยง (`Risk Score`), ผู้สร้าง และสถานะเคส
+   - **Hosts & Users by alert severity**: ตารางวิเคราะห์ความเสี่ยงสะสมรายเครื่อง (Asset) และรายบัญชีผู้ใช้ (Identity)
+
+2. **Interactive Flyout Drawers (คลิกเจาะลึกได้โดยไม่ต้องเปลี่ยนหน้า)**
+   - **Case Detail Flyout**: เปลี่ยนสถานะ Lifecycle (`Open` → `In progress` → `Contained` → `Closed / PIR`), ติ๊ก **Response Playbook Checklist**, คัดลอก **IOCs**, สั่ง **SOAR Contain Host & Block IOC**, และเพิ่มบันทึกใน **Incident Timeline**
+   - **Alert Detail Flyout**: ดู Raw Wazuh / Suricata JSON Event, เปลี่ยนสถานะ Alert (`Acknowledge` / `Close`), และกด **Escalate to Incident Case** เพื่อยกระดับ Alert เป็นเคสใหม่ทันที
+   - **Entity Risk Context Flyout**: คลิกชื่อเครื่องหรือผู้ใช้เพื่อดูคะแนนความเสี่ยงสะสม (UEBA Risk Score 0–100) และสั่งกักกันเครื่อง (`Isolate Endpoint` / `Suspend Account`)
+
+3. **Live Attack Simulator & Real Backend Connector (`/api/incidents`)**
+   - ปุ่ม **`Simulate Attack`** บนมุมขวาบนสำหรับจำลองเหตุการณ์โจมตีสดตอนพรีเซนต์ (เช่น Ransomware Shadow Copy Deletion หรือ Container Escape) ตัวเลขและกราฟทั้งหมดจะอัปเดตทันที
+   - รองรับการต่อ **Wazuh Indexer API** หรือไฟล์ **Suricata `eve.json`** จริงผ่าน `.env.local` (ดูตัวอย่างใน `.env.example` และไฟล์ตัวอย่าง `sample-logs/eve.json`)
+
+---
+
+## วิธีรันโปรเจกต์
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+เปิดเบราว์เซอร์ไปที่ `http://localhost:3000`

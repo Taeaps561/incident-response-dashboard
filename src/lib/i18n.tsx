@@ -1,0 +1,427 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { AlertStatus, CaseRecord, CaseStage, Locale, Severity, TimeRangePreset } from '@/types/ir';
+
+const DICTIONARIES = {
+  th: {
+    skipToContent: 'ข้ามไปยังเนื้อหาหลัก',
+    brandOrg: 'แดชบอร์ดการตอบสนองเหตุการณ์',
+    breadcrumbSection: 'การตอบสนองเหตุการณ์',
+    headerTitle: 'การตรวจจับและตอบสนองเหตุการณ์',
+    connectorReady: 'Wazuh + Suricata พร้อมทำงาน',
+    connectorLive: 'เชื่อมต่อ SIEM สด',
+    tabOverview: 'ภาพรวม',
+    tabAlerts: 'การแจ้งเตือน',
+    tabCases: 'เคสเหตุการณ์',
+    btnSimulateAttack: 'จำลองโจมตีสด',
+    btnSimulateTooltip: 'จำลองการส่ง Alert ระดับวิกฤตจาก Wazuh + Suricata แบบเรียลไทม์สำหรับสาธิต',
+    btnRefresh: 'รีเฟรช',
+    timeRanges: {
+      '24h': '24 ชั่วโมงล่าสุด',
+      '7d': '7 วันล่าสุด',
+      '30d': '30 วันล่าสุด',
+      '90d': '90 วันล่าสุด',
+    } as Record<TimeRangePreset, string>,
+    severityLabels: {
+      Critical: 'วิกฤต (Critical)',
+      High: 'สูง (High)',
+      Medium: 'ปานกลาง (Medium)',
+      Low: 'ต่ำ (Low)',
+    } as Record<Severity, string>,
+    severityShort: {
+      Critical: 'วิกฤต',
+      High: 'สูง',
+      Medium: 'ปานกลาง',
+      Low: 'ต่ำ',
+    } as Record<Severity, string>,
+    alertStatusLabels: {
+      Open: 'ยังไม่ตรวจสอบ',
+      Acknowledged: 'รับเรื่องแล้ว',
+      Closed: 'ปิดแล้ว',
+    } as Record<AlertStatus, string>,
+    alertDonutLabels: {
+      Open: 'ยังไม่ตรวจสอบ',
+      Acknowledged: 'รับเรื่องแล้ว',
+      Closed: 'ปิดแล้ว',
+    } as Record<AlertStatus, string>,
+    caseStageLabels: {
+      Open: 'เปิดเคสใหม่',
+      'In progress': 'กำลังสืบสวน',
+      Contained: 'กักกันแล้ว',
+      Closed: 'ปิดเคสแล้ว',
+    } as Record<CaseStage, string>,
+    irPhaseLabels: {
+      'Alert Triage': 'คัดกรองเหตุการณ์',
+      'Active Investigation': 'กำลังวิเคราะห์เชิงลึก',
+      'Host/Network Contained': 'กักกันเครื่อง/เครือข่ายแล้ว',
+      'Post-Incident Review (PIR)': 'สรุปบทเรียนหลังเกิดเหตุ (PIR)',
+    } as Record<CaseRecord['irPhase'], string>,
+    // Cards
+    alertsCardTitle: 'การแจ้งเตือน',
+    btnViewAlerts: 'ดูการแจ้งเตือน',
+    totalAlertsSuffix: 'รายการแจ้งเตือนทั้งหมด',
+    casesCardTitle: 'เคสเหตุการณ์',
+    btnViewCases: 'ดูเคสทั้งหมด',
+    totalCasesSuffix: 'เคสทั้งหมด',
+    openAlertsByRuleTitle: 'การแจ้งเตือนที่ยังเปิดอยู่ตามกฎตรวจจับ',
+    openAlertsChartSubtitle: 'สรุปจำนวนการแจ้งเตือนที่เปิดอยู่ แยกตามแหล่งตรวจจับ',
+    colRuleName: 'กฎตรวจจับ',
+    colEngineMitre: 'แหล่งข้อมูล / MITRE',
+    colLastAlert: 'พบล่าสุด',
+    colAlertCount: 'จำนวนครั้ง',
+    colSeverity: 'ความรุนแรง',
+    emptyOpenAlerts: 'ไม่พบการแจ้งเตือนที่เปิดอยู่ในช่วงเวลาที่เลือก',
+    btnViewAllOpenAlerts: 'ดูการแจ้งเตือนที่เปิดอยู่ทั้งหมด',
+    recentCasesTitle: 'เคสเหตุการณ์ที่สร้างล่าสุด',
+    recentCasesChartSubtitle: 'สัดส่วนเคสแยกตามระดับความรุนแรง',
+    casesSlaChartSubtitle: 'สถานะเวลาตอบสนองตามเกณฑ์ SLA',
+    slaUrgentLabel: 'เร่งด่วน (< 30 นาที)',
+    slaOnTrackLabel: 'อยู่ในเกณฑ์ปกติ',
+    slaDoneLabel: 'ปิดเคสแล้ว',
+    clickToInspectHint: 'คลิกเพื่อเจาะลึกข้อมูล →',
+    clickToFilterAlertsHint: 'คลิกเพื่อดูรายการแจ้งเตือนที่เกี่ยวข้อง →',
+    clickToFilterCasesHint: 'คลิกเพื่อดูเคสในกลุ่มนี้ →',
+    criticalThresholdLabel: 'เกณฑ์ความเสี่ยงวิกฤต (85)',
+    colCaseName: 'ชื่อเคสเหตุการณ์',
+    colAlerts: 'การแจ้งเตือน',
+    colRisk: 'ความเสี่ยง',
+    colTime: 'เวลาที่สร้าง',
+    colCreatedBy: 'ผู้สร้าง',
+    colStatus: 'สถานะ',
+    emptyCases: 'ไม่พบเคสในช่วงเวลาที่เลือก',
+    btnViewRecentCases: 'ดูเคสล่าสุดทั้งหมด',
+    btnCreateCase: 'สร้างเคสใหม่',
+    hostsBySeverityTitle: 'เครื่องที่พบการแจ้งเตือนตามความรุนแรง',
+    hostsChartSubtitle: 'เครื่องที่พบการแจ้งเตือนระดับวิกฤตและสูงสูงสุด',
+    hostsTooltip:
+      'สรุปจำนวน Alert และคะแนนความเสี่ยงสะสมรายเครื่อง (Asset Risk) จาก Wazuh และ Suricata คลิกที่ชื่อเครื่องเพื่อดูรายละเอียดและสั่งกักกัน',
+    colHostName: 'ชื่อเครื่อง',
+    usersBySeverityTitle: 'ผู้ใช้ที่พบการแจ้งเตือนตามความรุนแรง',
+    usersChartSubtitle: 'บัญชีผู้ใช้ที่พบการแจ้งเตือนระดับวิกฤตและสูงสูงสุด',
+    usersTooltip:
+      'สรุปจำนวน Alert และความเสี่ยงสะสมรายบัญชีผู้ใช้ (Identity Risk) คลิกที่ชื่อผู้ใช้เพื่อตรวจสอบพฤติกรรมและระงับสิทธิ์ชั่วคราว',
+    colUserName: 'ชื่อผู้ใช้',
+    badgeIsolated: 'กักกันแล้ว',
+    // Case Flyout
+    assigneeLabel: 'ผู้รับผิดชอบ',
+    slaMet: 'ผ่านเกณฑ์ SLA (ปิดเคสแล้ว)',
+    slaRemainingPrefix: 'เวลา SLA คงเหลือ:',
+    slaMinsSuffix: 'นาที',
+    lifecycleTitle: 'ขั้นตอนการรับมือเหตุการณ์ตามมาตรฐาน CSIRT',
+    stageSteps: {
+      Open: '1. คัดกรอง',
+      'In progress': '2. สืบสวน',
+      Contained: '3. กักกัน',
+      Closed: '4. ปิดเคส / PIR',
+    } as Record<CaseStage, string>,
+    summaryAndIocsTitle: 'สรุปผลการวิเคราะห์และตัวบ่งชี้การโจมตี (IOCs)',
+    affectedHostsLabel: 'เครื่องที่ได้รับผลกระทบ:',
+    affectedUsersLabel: 'บัญชีที่เกี่ยวข้อง:',
+    extractedIocsLabel: 'หลักฐานชี้วัด (คลิกเพื่อคัดลอก):',
+    soarPromptBold: 'การตอบสนองอัตโนมัติ (SOAR):',
+    soarPromptText: 'สั่งบล็อก IP ที่ Firewall และแยกเครื่องออกจากเครือข่ายผ่าน Wazuh Agent',
+    btnContainAndBlock: 'กักกันเครื่องและบล็อก IOC',
+    playbookTitle: 'เช็กลิสต์ขั้นตอนปฏิบัติมาตรฐาน (Response Playbook)',
+    completedSuffix: 'ดำเนินการแล้ว',
+    timelineTitle: 'ไทม์ไลน์เหตุการณ์และบันทึกการสืบสวน',
+    notePlaceholder: 'พิมพ์บันทึกผลการตรวจสอบ หลักฐานเพิ่มเติม หรือสรุป PIR…',
+    btnLogNote: 'บันทึกผล',
+    correlatedAlertsFooter: 'จำนวน Alert ที่เชื่อมโยงในเคสนี้:',
+    btnClosePanel: 'ปิดหน้าต่าง',
+    // Alert & Entity Flyout
+    lastTriggeredPrefix: 'ตรวจพบล่าสุด',
+    correlatedEventsSuffix: 'เหตุการณ์ที่เกี่ยวข้อง',
+    alertTriageStatusTitle: 'สถานะการคัดกรอง',
+    btnEscalateToCase: 'ยกระดับเป็นเคสใหม่',
+    linkedToPrefix: 'ผูกกับเคส',
+    detectionContextTitle: 'รายละเอียดการตรวจจับและรหัส MITRE ATT&CK',
+    mitreTacticLabel: 'ยุทธวิธี (MITRE Tactic)',
+    mitreTechniqueLabel: 'รหัสเทคนิค (Technique ID)',
+    targetHostLabel: 'เครื่องเป้าหมาย',
+    accountUserLabel: 'บัญชีผู้ใช้',
+    rawEventTitle: 'ข้อมูล Log ดิบจากระบบตรวจจับ',
+    hostContextHeader: 'ข้อมูลความเสี่ยงสะสมของเครื่อง',
+    userContextHeader: 'ข้อมูลความเสี่ยงสะสมของบัญชีผู้ใช้',
+    uebaScoreTitle: 'คะแนนความเสี่ยงสะสม (Entity Risk Score)',
+    uebaAggregatedPrefix: 'ประมวลผลร่วมจาก',
+    entityStatusLabel: 'สถานะปัจจุบัน:',
+    statusHostQuarantined: 'แยกเครือข่ายแล้ว',
+    statusUserSuspended: 'ระงับบัญชีชั่วคราว',
+    statusNormalMonitored: 'ปกติ / เฝ้าระวัง',
+    btnReleaseContainment: 'ยกเลิกการกักกัน',
+    btnIsolateEndpoint: 'สั่งแยกเครื่อง',
+    btnSuspendAccount: 'ระงับบัญชีผู้ใช้',
+    correlatedDetectionsTitle: 'รายการตรวจจับที่พบในเป้าหมายนี้',
+    rulesSuffix: 'กฎตรวจจับ',
+    eventsSuffix: 'เหตุการณ์',
+    // SubViews
+    btnBackOverview: 'ภาพรวม',
+    alertsQueueTitle: 'คิวคัดกรองการแจ้งเตือนทั้งหมด',
+    alertsQueueSubtitle: 'คลิกหัวตารางเพื่อเรียงลำดับความสำคัญ พร้อมกราฟแนวโน้มความรุนแรงรายชั่วโมง',
+    searchPlaceholder: 'ค้นหากฎตรวจจับ, เครื่อง, ผู้ใช้, MITRE…',
+    allEngines: 'ทุกแหล่งข้อมูล',
+    allSeverities: 'ทุกระดับความรุนแรง',
+    histogramTitle: 'ปริมาณการแจ้งเตือนรายชั่วโมงตามระดับความรุนแรง',
+    histogramMeta: 'ช่วงละ 1 ชั่วโมง • Wazuh + Suricata',
+    filterAllAlerts: 'ทั้งหมด',
+    colActions: 'การจัดการ',
+    btnAckShort: 'รับเรื่อง',
+    btnCaseShort: 'เปิดเคส',
+    casesQueueTitle: 'คิวบริหารจัดการเคสเหตุการณ์',
+    casesQueueSubtitle: 'ติดตามสถานะเคสตั้งแต่เปิดเคส สืบสวน กักกัน จนถึงสรุปบทเรียนหลังเกิดเหตุ (PIR)',
+    filterAllCases: 'ทั้งหมด',
+    colCaseIdAndName: 'รหัสและชื่อเคสเหตุการณ์',
+    colAssignee: 'ผู้รับผิดชอบ',
+    colSla: 'เวลา SLA',
+    slaCompleted: 'เสร็จสิ้น',
+    // Create Case Modal
+    modalCreateTitle: 'เปิดเคสรับมือเหตุการณ์ใหม่',
+    fieldCaseTitle: 'ชื่อเคสเหตุการณ์ *',
+    fieldCaseTitlePlaceholder: 'เช่น ตรวจพบการกระจายตัวผิดปกติในเครือข่ายฝ่ายการเงิน',
+    fieldSeverity: 'ระดับความรุนแรง',
+    fieldSource: 'แหล่งข้อมูลตรวจจับ',
+    fieldPrimaryHost: 'เครื่องหลักที่เกี่ยวข้อง',
+    fieldPrimaryUser: 'บัญชีผู้ใช้ที่เกี่ยวข้อง',
+    fieldMitre: 'รหัส MITRE ATT&CK',
+    fieldSummary: 'สรุปเหตุการณ์เบื้องต้น',
+    fieldSummaryPlaceholder: 'ระบุที่มาของการแจ้งเตือน ขอบเขตผลกระทบ และสมมติฐานเบื้องต้น…',
+    btnCancel: 'ยกเลิก',
+    btnSubmitCase: 'บันทึกและเปิดเคส',
+  },
+  en: {
+    skipToContent: 'Skip to main content',
+    brandOrg: 'Incident Response Dashboard',
+    breadcrumbSection: 'Incident Response',
+    headerTitle: 'Detection & Response',
+    connectorReady: 'Wazuh + Suricata Ready',
+    connectorLive: 'Live SIEM Connected',
+    tabOverview: 'Overview',
+    tabAlerts: 'Alerts',
+    tabCases: 'Cases',
+    btnSimulateAttack: 'Simulate Attack',
+    btnSimulateTooltip: 'Inject a simulated real-time Critical Wazuh + Suricata alert for live demo',
+    btnRefresh: 'Refresh',
+    timeRanges: {
+      '24h': 'Last 24 hours',
+      '7d': 'Last 7 days',
+      '30d': 'Last 30 days',
+      '90d': 'Last 90 days',
+    } as Record<TimeRangePreset, string>,
+    severityLabels: {
+      Critical: 'Critical',
+      High: 'High',
+      Medium: 'Medium',
+      Low: 'Low',
+    } as Record<Severity, string>,
+    severityShort: {
+      Critical: 'Critical',
+      High: 'High',
+      Medium: 'Medium',
+      Low: 'Low',
+    } as Record<Severity, string>,
+    alertStatusLabels: {
+      Open: 'Open',
+      Acknowledged: 'Acknowledged',
+      Closed: 'Closed',
+    } as Record<AlertStatus, string>,
+    alertDonutLabels: {
+      Open: 'Open',
+      Acknowledged: 'Acknowledged',
+      Closed: 'Closed',
+    } as Record<AlertStatus, string>,
+    caseStageLabels: {
+      Open: 'Open',
+      'In progress': 'In progress',
+      Contained: 'Contained',
+      Closed: 'Closed',
+    } as Record<CaseStage, string>,
+    irPhaseLabels: {
+      'Alert Triage': 'Alert Triage',
+      'Active Investigation': 'Active Investigation',
+      'Host/Network Contained': 'Host/Network Contained',
+      'Post-Incident Review (PIR)': 'Post-Incident Review (PIR)',
+    } as Record<CaseRecord['irPhase'], string>,
+    alertsCardTitle: 'Alerts',
+    btnViewAlerts: 'View alerts',
+    totalAlertsSuffix: 'total alerts',
+    casesCardTitle: 'Cases',
+    btnViewCases: 'View cases',
+    totalCasesSuffix: 'total cases',
+    openAlertsByRuleTitle: 'Open alerts by rule',
+    openAlertsChartSubtitle: 'Open alerts summary by detection source',
+    colRuleName: 'Rule name',
+    colEngineMitre: 'Engine / MITRE',
+    colLastAlert: 'Last alert',
+    colAlertCount: 'Alert count',
+    colSeverity: 'Severity',
+    emptyOpenAlerts: 'No open alerts in the selected time window.',
+    btnViewAllOpenAlerts: 'View all open alerts',
+    recentCasesTitle: 'Recently created cases',
+    recentCasesChartSubtitle: 'Cases breakdown by severity',
+    casesSlaChartSubtitle: 'SLA response window status',
+    slaUrgentLabel: 'Urgent (< 30m left)',
+    slaOnTrackLabel: 'Within SLA target',
+    slaDoneLabel: 'Completed (Closed)',
+    clickToInspectHint: 'Click to inspect details →',
+    clickToFilterAlertsHint: 'Click to view matching alerts →',
+    clickToFilterCasesHint: 'Click to view cases in this group →',
+    criticalThresholdLabel: 'Critical Risk (85)',
+    colCaseName: 'Name',
+    colAlerts: 'Alerts',
+    colRisk: 'Risk',
+    colTime: 'Time',
+    colCreatedBy: 'Created by',
+    colStatus: 'Status',
+    emptyCases: 'No cases found in the selected time range.',
+    btnViewRecentCases: 'View recent cases',
+    btnCreateCase: 'Create case',
+    hostsBySeverityTitle: 'Hosts by alert severity',
+    hostsChartSubtitle: 'Top hosts with Critical & High alerts',
+    hostsTooltip:
+      'Aggregated alert volume and Entity Risk Context per monitored endpoint/server across Wazuh & Suricata. Click a host to inspect risk and trigger containment.',
+    colHostName: 'Host name',
+    usersBySeverityTitle: 'Users by alert severity',
+    usersChartSubtitle: 'Top users with Critical & High alerts',
+    usersTooltip:
+      'Aggregated alert volume and Identity Risk Context per account across authentication, process, and network logs. Click a user to inspect activity.',
+    colUserName: 'User name',
+    badgeIsolated: 'ISOLATED',
+    assigneeLabel: 'Assignee',
+    slaMet: 'SLA Met (Closed)',
+    slaRemainingPrefix: 'SLA Target:',
+    slaMinsSuffix: 'm remaining',
+    lifecycleTitle: 'Incident Response Lifecycle Stage (NIST / CSIRT)',
+    stageSteps: {
+      Open: '1. Alert Triage',
+      'In progress': '2. Investigating',
+      Contained: '3. Contained',
+      Closed: '4. Closed / PIR',
+    } as Record<CaseStage, string>,
+    summaryAndIocsTitle: 'Investigation Summary & Observables (IOCs)',
+    affectedHostsLabel: 'Affected Hosts:',
+    affectedUsersLabel: 'Affected Identities:',
+    extractedIocsLabel: 'Extracted Indicators (Click to copy):',
+    soarPromptBold: 'SOAR Active Response:',
+    soarPromptText: 'Execute automated firewall block & host quarantine via Wazuh Agent',
+    btnContainAndBlock: 'Contain Host & Block IOC',
+    playbookTitle: 'Response Playbook & Standard Operating Procedure',
+    completedSuffix: 'completed',
+    timelineTitle: 'Incident Timeline & Audit Log',
+    notePlaceholder: 'Add analyst triage note, forensic evidence, or PIR summary…',
+    btnLogNote: 'Log note',
+    correlatedAlertsFooter: 'Correlated Alerts Attached:',
+    btnClosePanel: 'Close panel',
+    lastTriggeredPrefix: 'Last triggered',
+    correlatedEventsSuffix: 'correlated events',
+    alertTriageStatusTitle: 'Alert Triage Status',
+    btnEscalateToCase: 'Escalate to Incident Case',
+    linkedToPrefix: 'Linked to',
+    detectionContextTitle: 'Detection Context & MITRE ATT&CK Mapping',
+    mitreTacticLabel: 'MITRE Tactic',
+    mitreTechniqueLabel: 'Technique ID',
+    targetHostLabel: 'Target Host',
+    accountUserLabel: 'Account / User',
+    rawEventTitle: 'Raw SIEM / IDS Event Sample',
+    hostContextHeader: 'Asset / Host Risk Context',
+    userContextHeader: 'Identity / User Risk Context',
+    uebaScoreTitle: 'Accumulated Entity Risk Score (UEBA / SIEM)',
+    uebaAggregatedPrefix: 'Aggregated across',
+    entityStatusLabel: 'Status:',
+    statusHostQuarantined: 'Network Quarantined',
+    statusUserSuspended: 'Account Suspended',
+    statusNormalMonitored: 'Normal / Monitored',
+    btnReleaseContainment: 'Release Containment',
+    btnIsolateEndpoint: 'Isolate Endpoint',
+    btnSuspendAccount: 'Suspend Account',
+    correlatedDetectionsTitle: 'Correlated Detections',
+    rulesSuffix: 'Rules',
+    eventsSuffix: 'events',
+    btnBackOverview: 'Overview',
+    alertsQueueTitle: 'Detection Alerts Triage Queue',
+    alertsQueueSubtitle: 'Sortable high-density queue (TanStack Table v9) + Alert Spike Histogram (Recharts)',
+    searchPlaceholder: 'Search rule, host, user, MITRE…',
+    allEngines: 'All Engines',
+    allSeverities: 'All Severities',
+    histogramTitle: 'Alert Volume Histogram by Severity',
+    histogramMeta: '1h buckets • Wazuh + Suricata',
+    filterAllAlerts: 'All alerts',
+    colActions: 'Triage Actions',
+    btnAckShort: 'Ack',
+    btnCaseShort: 'Case',
+    casesQueueTitle: 'Incident Cases & Lifecycle Queue',
+    casesQueueSubtitle: 'Manage end-to-end CSIRT cases across Open, In progress, Contained, and Closed (PIR)',
+    filterAllCases: 'All cases',
+    colCaseIdAndName: 'Case ID & Name',
+    colAssignee: 'Assignee',
+    colSla: 'SLA',
+    slaCompleted: 'Completed',
+    modalCreateTitle: 'Create New Incident Case',
+    fieldCaseTitle: 'Case Title *',
+    fieldCaseTitlePlaceholder: 'e.g., Suspicious Lateral Movement from Finance VLAN',
+    fieldSeverity: 'Severity',
+    fieldSource: 'Telemetry Source',
+    fieldPrimaryHost: 'Primary Host',
+    fieldPrimaryUser: 'Primary User',
+    fieldMitre: 'MITRE ATT&CK',
+    fieldSummary: 'Initial Triage Summary',
+    fieldSummaryPlaceholder: 'Describe detection trigger, scope, and initial hypothesis…',
+    btnCancel: 'Cancel',
+    btnSubmitCase: 'Create incident case',
+  },
+};
+
+export type Dictionary = typeof DICTIONARIES.th;
+
+interface I18nContextValue {
+  locale: Locale;
+  setLocale: (next: Locale) => void;
+  dict: Dictionary;
+  pick: (enText: string, thText?: string) => string;
+  formatUpdatedTime: (timeStr: string) => string;
+}
+
+const I18nContext = createContext<I18nContextValue | null>(null);
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>('th');
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('ir-dashboard-locale');
+    if (saved === 'th' || saved === 'en') {
+      setLocaleState(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const setLocale = (next: Locale) => {
+    setLocaleState(next);
+    window.localStorage.setItem('ir-dashboard-locale', next);
+  };
+
+  const value = useMemo<I18nContextValue>(() => {
+    const dict = DICTIONARIES[locale];
+    return {
+      locale,
+      setLocale,
+      dict,
+      pick: (enText: string, thText?: string) =>
+        locale === 'th' ? thText || enText : enText,
+      formatUpdatedTime: (timeStr: string) =>
+        locale === 'th' ? `อัปเดตล่าสุด ${timeStr} น.` : `Last updated ${timeStr}`,
+    };
+  }, [locale]);
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  const ctx = useContext(I18nContext);
+  if (!ctx) {
+    throw new Error('useI18n must be used inside LanguageProvider');
+  }
+  return ctx;
+}
