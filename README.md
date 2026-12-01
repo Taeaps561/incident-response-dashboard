@@ -35,6 +35,20 @@
 
 ---
 
+## Screenshots
+
+### Detection &amp; Response Overview
+![Incident Response Dashboard Overview](./docs/screenshots/dashboard-overview.png)
+
+<details>
+<summary>View Full-Page Dashboard Screenshot</summary>
+
+![Incident Response Dashboard Full Page](./docs/screenshots/dashboard-full.png)
+
+</details>
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
