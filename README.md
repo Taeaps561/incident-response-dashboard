@@ -40,13 +40,6 @@
 ### Detection &amp; Response Overview
 ![Incident Response Dashboard Overview](./docs/screenshots/dashboard-overview.png)
 
-<details>
-<summary>View Full-Page Dashboard Screenshot</summary>
-
-![Incident Response Dashboard Full Page](./docs/screenshots/dashboard-full.png)
-
-</details>
-
 ---
 
 ## Tech Stack
@@ -117,5 +110,5 @@ SURICATA_EVE_PATH=./sample-logs/eve.json
 ---
 
 <div align="center">
-  <sub>Developed by <strong>Cyber Security, Suan Dusit University</strong> (คณะความมั่นคงปลอดภัยไซเบอร์ ม.สวนดุสิต)</sub>
+  <sub>Developed by <strong>Cyber Security Students, Suan Dusit University</strong> (นักศึกษา คณะความมั่นคงปลอดภัยไซเบอร์ ม.สวนดุสิต)</sub>
 </div>
