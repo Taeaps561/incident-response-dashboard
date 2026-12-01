@@ -832,6 +832,9 @@ export default function DetectionAndResponseDashboard() {
       {/* Footer Attribution Bar */}
       <footer className="border-t border-[#e3e8f0] bg-white">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-[#5a6270] sm:px-6">
+          <span className="font-mono text-[11px] text-[#5a6270]" translate="no">
+            Incident Response Dashboard • Wazuh + Suricata
+          </span>
           <div className="flex items-center gap-2.5 font-medium text-[#1a1c21]">
             <img
               src="./logo.png"
@@ -842,9 +845,6 @@ export default function DetectionAndResponseDashboard() {
             />
             <span>{dict.footerCredit}</span>
           </div>
-          <span className="font-mono text-[11px] text-[#5a6270]" translate="no">
-            Incident Response Dashboard • Wazuh + Suricata
-          </span>
         </div>
       </footer>
 
