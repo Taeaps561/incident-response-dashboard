@@ -535,7 +535,7 @@ export default function DetectionAndResponseDashboard() {
           <div className="flex h-full min-w-0 items-center gap-5 overflow-x-auto">
             <div className="flex shrink-0 items-center gap-3 text-[15px] font-bold tracking-tight text-[#1a1c21]">
               <img
-                src="/logo.png"
+                src="./logo.png"
                 alt="Cyber Security Suan Dusit University"
                 width={41}
                 height={52}
@@ -834,7 +834,7 @@ export default function DetectionAndResponseDashboard() {
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-[#5a6270] sm:px-6">
           <div className="flex items-center gap-2.5 font-medium text-[#1a1c21]">
             <img
-              src="/logo.png"
+              src="./logo.png"
               alt=""
               width={20}
               height={25}

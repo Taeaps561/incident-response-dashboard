@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   description:
     'Incident Response, Alert Triage & Case Management Dashboard powered by Wazuh & Suricata.',
   icons: {
-    icon: '/logo.png',
+    icon: './logo.png',
   },
 };
 
