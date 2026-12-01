@@ -505,7 +505,7 @@ export default function DetectionAndResponseDashboard() {
   }, [selectedEntity, filteredAlerts]);
 
   return (
-    <div className="min-h-screen bg-[#f7f8fc] pb-14">
+    <div className="flex min-h-screen flex-col bg-[#f7f8fc]">
       {/* Centralized Polite Live Region for Status Toasts */}
       <div
         role="status"
@@ -655,7 +655,7 @@ export default function DetectionAndResponseDashboard() {
       </header>
 
       {/* TIER 2: Main Content Landmark */}
-      <main className="mx-auto max-w-[1360px] space-y-4 px-4 pt-5 sm:px-6">
+      <main className="mx-auto w-full max-w-[1360px] flex-1 space-y-4 px-4 pt-5 pb-10 sm:px-6">
         {/* Clean Page Header matching Elastic Security Reference Screenshot */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
           <h1
@@ -828,6 +828,25 @@ export default function DetectionAndResponseDashboard() {
           />
         )}
       </main>
+
+      {/* Footer Attribution Bar */}
+      <footer className="border-t border-[#e3e8f0] bg-white">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-xs text-[#5a6270] sm:px-6">
+          <div className="flex items-center gap-2.5 font-medium text-[#1a1c21]">
+            <img
+              src="/logo.png"
+              alt=""
+              width={20}
+              height={25}
+              className="h-6 w-auto shrink-0 object-contain"
+            />
+            <span>{dict.footerCredit}</span>
+          </div>
+          <span className="font-mono text-[11px] text-[#5a6270]" translate="no">
+            Incident Response Dashboard • Wazuh + Suricata
+          </span>
+        </div>
+      </footer>
 
       {/* Native <dialog> Slide-over Flyouts & Modal */}
       <CaseDetailFlyout

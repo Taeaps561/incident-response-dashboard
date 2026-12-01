@@ -188,6 +188,7 @@ const DICTIONARIES = {
     fieldSummaryPlaceholder: 'ระบุที่มาของการแจ้งเตือน ขอบเขตผลกระทบ และสมมติฐานเบื้องต้น…',
     btnCancel: 'ยกเลิก',
     btnSubmitCase: 'บันทึกและเปิดเคส',
+    footerCredit: 'จัดทำโดย คณะความมั่นคงปลอดภัยไซเบอร์ ม.สวนดุสิต',
   },
   en: {
     skipToContent: 'Skip to main content',
@@ -368,6 +369,7 @@ const DICTIONARIES = {
     fieldSummaryPlaceholder: 'Describe detection trigger, scope, and initial hypothesis…',
     btnCancel: 'Cancel',
     btnSubmitCase: 'Create incident case',
+    footerCredit: 'Developed by Cyber Security, Suan Dusit University',
   },
 };
 
