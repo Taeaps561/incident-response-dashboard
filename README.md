@@ -1,34 +1,107 @@
-# Incident Response Dashboard
-
-ระบบ **Incident Response & Case Triage Dashboard** บน **Next.js (App Router + TypeScript + Tailwind CSS)** ออกแบบตามมาตรฐานหน้าจอ **Elastic Security (Detection & Response Overview)** ผสานเวิร์กโฟลว์การรับมือเหตุการณ์จริงระดับองค์กร (NIST / SANS IR Lifecycle) รองรับข้อมูลจาก **Wazuh SIEM/EDR** และ **Suricata IDS** พร้อมระบบ Fallback จำลองอัตโนมัติ
-
----
-
-## ฟีเจอร์หลัก (สำหรับสาธิตส่งอาจารย์)
-
-1. **Detection & Response Overview (สไตล์เดียวกับ Elastic Security UI)**
-   - **Alerts Summary Card**: กราฟวงแหวน 3 สถานะ (`Open`, `Acknowledged`, `Closed`) แยกระดับความรุนแรง (`Critical`, `High`, `Medium`, `Low`) คลิกกรองได้ทันที
-   - **Cases Summary Card**: กราฟแท่งแนวนอนแสดงสัดส่วนเคสตาม Incident Lifecycle (`Open`, `In progress`, `Contained`, `Closed`)
-   - **Open alerts by rule**: จัดกลุ่ม Alert ตาม Detection Rule ของ Wazuh / Suricata พร้อมรหัส MITRE ATT&CK
-   - **Recently created cases**: รายการเคสล่าสุดพร้อมคะแนนความเสี่ยง (`Risk Score`), ผู้สร้าง และสถานะเคส
-   - **Hosts & Users by alert severity**: ตารางวิเคราะห์ความเสี่ยงสะสมรายเครื่อง (Asset) และรายบัญชีผู้ใช้ (Identity)
-
-2. **Interactive Flyout Drawers (คลิกเจาะลึกได้โดยไม่ต้องเปลี่ยนหน้า)**
-   - **Case Detail Flyout**: เปลี่ยนสถานะ Lifecycle (`Open` → `In progress` → `Contained` → `Closed / PIR`), ติ๊ก **Response Playbook Checklist**, คัดลอก **IOCs**, สั่ง **SOAR Contain Host & Block IOC**, และเพิ่มบันทึกใน **Incident Timeline**
-   - **Alert Detail Flyout**: ดู Raw Wazuh / Suricata JSON Event, เปลี่ยนสถานะ Alert (`Acknowledge` / `Close`), และกด **Escalate to Incident Case** เพื่อยกระดับ Alert เป็นเคสใหม่ทันที
-   - **Entity Risk Context Flyout**: คลิกชื่อเครื่องหรือผู้ใช้เพื่อดูคะแนนความเสี่ยงสะสม (UEBA Risk Score 0–100) และสั่งกักกันเครื่อง (`Isolate Endpoint` / `Suspend Account`)
-
-3. **Live Attack Simulator & Real Backend Connector (`/api/incidents`)**
-   - ปุ่ม **`Simulate Attack`** บนมุมขวาบนสำหรับจำลองเหตุการณ์โจมตีสดตอนพรีเซนต์ (เช่น Ransomware Shadow Copy Deletion หรือ Container Escape) ตัวเลขและกราฟทั้งหมดจะอัปเดตทันที
-   - รองรับการต่อ **Wazuh Indexer API** หรือไฟล์ **Suricata `eve.json`** จริงผ่าน `.env.local` (ดูตัวอย่างใน `.env.example` และไฟล์ตัวอย่าง `sample-logs/eve.json`)
+<div align="center">
+  <img src="./public/logo.png" alt="Cyber Security Suan Dusit University" width="90" />
+  <h1>Incident Response Dashboard</h1>
+  <p>
+    <strong>Security Detection, Alert Triage &amp; Incident Case Management Platform</strong>
+  </p>
+  <p>
+    Built with Next.js (App Router), TypeScript, Tailwind CSS, TanStack Table v9, and Recharts — supporting <strong>Wazuh SIEM/EDR</strong> and <strong>Suricata IDS</strong> telemetry with bilingual (<strong>TH / EN</strong>) support.
+  </p>
+</div>
 
 ---
 
-## วิธีรันโปรเจกต์
+## Overview
+
+**Incident Response Dashboard** is a web-based Security Operations &amp; Incident Response (IR) platform designed around the **NIST / CSIRT Incident Lifecycle** (`Open` → `In progress` → `Contained` → `Closed / PIR`). It separates real-time detection triage from structured case management and entity risk analysis.
+
+### Key Capabilities
+
+- **Detection &amp; Case Overview**
+  - **Alerts Summary:** Interactive status distribution (`Open`, `Acknowledged`, `Closed`) broken down by severity (`Critical`, `High`, `Medium`, `Low`) with hover inspection and click-to-filter drilldowns.
+  - **Cases Summary:** Incident lifecycle distribution across active triage, investigation, containment, and post-incident review.
+  - **Detection Source Breakdown:** Aggregated open alerts across `Wazuh`, `Suricata`, and correlated `Wazuh + Suricata` detections.
+  - **Host &amp; User Risk Profiling:** Entity-level severity breakdown and accumulated risk scoring (`0–100`) with endpoint isolation and account suspension controls.
+
+- **Interactive Investigation Flyouts (`<dialog>`)**
+  - **Case Detail Panel:** Transition incident lifecycle stages, track interactive **Response Playbook** checklists, copy **IOCs**, trigger simulated **SOAR Active Response** containment, and log entries to the **Incident Timeline**.
+  - **Alert Detail Panel:** Inspect **MITRE ATT&amp;CK** tactic/technique mappings, view raw **Wazuh / Suricata JSON** event payloads, acknowledge/close alerts, or escalate directly into a new incident case.
+
+- **High-Density Triage Queue**
+  - Powered by **TanStack Table v9** with multi-column sorting (`Severity`, `Events`), real-time search, engine/severity filtering, and a **Recharts** hourly alert volume histogram.
+
+- **Wazuh &amp; Suricata Backend Connector (`/api/incidents`)**
+  - Supports live ingestion from **Wazuh Indexer (OpenSearch API)** and **Suricata `eve.json`** logs via environment variables, with automatic fallback to realistic correlated telemetry when offline.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Next.js 16 (App Router) + React 19 + TypeScript |
+| **Styling** | Tailwind CSS v4 (`IBM Plex Sans Thai`, `Inter`, `Geist Mono`) |
+| **Data Grid** | TanStack Table v9 (`@tanstack/react-table`) |
+| **Visualization** | Recharts &amp; Custom Accessible SVG |
+| **SIEM / IDS Integration** | Wazuh Indexer API + Suricata EVE JSON (`/api/incidents`) |
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── api/incidents/route.ts    # Wazuh Indexer & Suricata EVE JSON connector + fallback
+│   ├── globals.css               # Design tokens, focus rings & tabular-nums utilities
+│   ├── layout.tsx                # Root layout, fonts (TH/EN) & metadata
+│   └── page.tsx                  # Main Dashboard & state orchestration
+├── components/
+│   ├── AlertsSummaryCard.tsx     # Interactive alert status donut rings
+│   ├── CasesSummaryCard.tsx      # Case lifecycle distribution bar chart
+│   ├── OverviewTables.tsx        # Detection source, Cases SLA & Host/User risk tables
+│   ├── AlertAndEntityFlyout.tsx  # Alert raw JSON & Entity risk context drawers
+│   ├── CaseDetailFlyout.tsx      # Incident lifecycle, Playbook & Timeline drawer
+│   ├── SubViews.tsx              # TanStack Table triage queue & Create Case modal
+│   └── EuiPrimitives.tsx         # Accessible native <dialog>, tooltips & UI primitives
+├── data/
+│   └── enterpriseMock.ts         # Correlated Wazuh + Suricata dataset (TH/EN)
+├── lib/
+│   ├── i18n.tsx                  # Bilingual dictionary & context (TH default / EN)
+│   └── utils.ts                  # Classname merge helper
+└── types/
+    └── ir.ts                     # TypeScript interfaces for Alerts, Cases & Entities
+```
+
+---
+
+## Getting Started
+
+### 1. Install Dependencies &amp; Run Development Server
 
 ```bash
 npm install
 npm run dev
 ```
 
-เปิดเบราว์เซอร์ไปที่ `http://localhost:3000`
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 2. Optional: Connect Live Wazuh / Suricata Feed
+
+Copy `.env.example` to `.env.local` and configure your lab endpoints:
+
+```env
+# Wazuh Indexer (OpenSearch API)
+WAZUH_INDEXER_URL=https://192.168.56.10:9200
+WAZUH_INDEXER_USER=admin
+WAZUH_INDEXER_PASSWORD=your_password
+
+# Local or mounted Suricata EVE JSON log
+SURICATA_EVE_PATH=./sample-logs/eve.json
+```
+
+---
+
+<div align="center">
+  <sub>Developed by <strong>Cyber Security, Suan Dusit University</strong> (คณะความมั่นคงปลอดภัยไซเบอร์ ม.สวนดุสิต)</sub>
+</div>
